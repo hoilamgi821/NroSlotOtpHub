@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">NRO Slot OTP Hub</string>
+    <string name="accessibility_service_desc">Theo dõi app NRO đang mở, nhận diện hộp thoại xác thực/OTP và hỗ trợ dán mã bạn tự gõ vào ô nhập trong game.</string>
+</resources>

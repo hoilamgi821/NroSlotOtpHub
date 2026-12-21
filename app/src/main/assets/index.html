@@ -1,0 +1,1298 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NRO Slot OTP Hub</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      background: #eef1f5;
+      min-height: 100vh;
+      color: #1f2937;
+      padding-bottom: 28px;
+    }
+
+    /* Sticky Top Hub Header */
+    .hub-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid #e5e7eb;
+      padding: 10px 12px 8px;
+    }
+    .hub-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .hub-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: #111827;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .slot-count-pill {
+      background: #e5e7eb;
+      color: #374151;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .hdr-btns {
+      display: flex;
+      gap: 6px;
+    }
+    .chip-action {
+      border: 1px solid #e5e7eb;
+      background: #f8fafc;
+      color: #1e293b;
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .chip-action.primary {
+      background: #16a34a;
+      border-color: #16a34a;
+      color: #fff;
+    }
+
+    /* Permission pills */
+    .perm-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+    .perm-pill {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      border: 1px solid #e5e7eb;
+      background: #f9fafb;
+      color: #6b7280;
+      cursor: pointer;
+    }
+    .perm-pill.on {
+      background: #ecfdf5;
+      border-color: #bbf7d0;
+      color: #15803d;
+    }
+    .perm-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    /* Horizontal filter bar by App */
+    .filter-bar {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding: 8px 12px 2px;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+    .filter-chip {
+      flex: 0 0 auto;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      color: #374151;
+      cursor: pointer;
+    }
+    .filter-chip.active {
+      background: #111827;
+      color: #fff;
+      border-color: #111827;
+    }
+
+    /* Vertical Scroll Stack of Slot Cards */
+    .slot-list {
+      max-width: 460px;
+      margin: 10px auto 0;
+      padding: 0 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .panel {
+      background: #ffffff;
+      border-radius: 18px;
+      border: 1px solid #e5e7eb;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+      overflow: hidden;
+    }
+    .panel.has-alert {
+      border-color: #ef4444;
+      box-shadow: 0 4px 18px rgba(220, 38, 38, 0.16);
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 12px 14px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .top-left {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      width: fit-content;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      background: #ecfdf5;
+      color: #15803d;
+    }
+    .status-badge.idle {
+      background: #f3f4f6;
+      color: #4b5563;
+    }
+    .status-badge.alert {
+      background: #fef2f2;
+      color: #dc2626;
+      animation: pulse 1s infinite;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .slot-meta {
+      font-size: 12px;
+      color: #6b7280;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .slot-meta strong { color: #111827; font-size: 13px; }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid #e5e7eb;
+      background: #ffffff;
+      color: #374151;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .icon-btn:active { background: #f3f4f6; }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      padding: 12px 14px;
+    }
+    .ctrl-btn {
+      border: none;
+      border-radius: 12px;
+      padding: 13px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .ctrl-btn.danger { background: #fef2f2; color: #dc2626; }
+    .ctrl-btn.neutral { background: #f8fafc; color: #1e293b; border: 1px solid #f1f5f9; }
+    .ctrl-btn:active { transform: scale(0.98); }
+    .ctrl-icon { font-size: 18px; line-height: 1; }
+
+    .screen-wrap { padding: 0 14px 12px; }
+    .screen-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      background: #111827;
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #e5e7eb;
+      text-align: center;
+      cursor: pointer;
+    }
+    .screen-box.fullscreen {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      border-radius: 0;
+      aspect-ratio: auto;
+      height: 100vh;
+    }
+    .stream-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: none;
+    }
+    .app-placeholder {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .ph-icon {
+      width: 68px;
+      height: 68px;
+      border-radius: 16px;
+      object-fit: cover;
+      background: #1f2937;
+    }
+    .ph-title { font-size: 15px; font-weight: 700; color: #fff; }
+    .ph-sub { font-size: 12px; color: #9ca3af; word-break: break-all; }
+    .ph-open-btn {
+      margin-top: 4px;
+      background: #16a34a;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 16px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .otp-banner {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: 10px;
+      background: rgba(220, 38, 38, 0.95);
+      color: #fff;
+      padding: 10px;
+      border-radius: 11px;
+      font-size: 12.5px;
+      font-weight: 600;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      text-align: left;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+    .otp-banner.show { display: flex; }
+    .otp-banner-actions {
+      display: flex;
+      gap: 6px;
+    }
+    .banner-btn {
+      flex: 1;
+      border: none;
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .banner-btn.white { background: #fff; color: #dc2626; }
+    .banner-btn.dark { background: #111827; color: #fff; }
+
+    .input-footer {
+      border-top: 1px solid #f1f5f9;
+      padding: 13px 14px;
+      background: #fafafa;
+    }
+    .idle-hint {
+      text-align: center;
+      color: #6b7280;
+      font-size: 13.5px;
+      cursor: pointer;
+    }
+    .otp-input-area {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .otp-input-area.active { display: flex; }
+    .otp-prompt-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #b91c1c;
+    }
+    .otp-row { display: flex; gap: 7px; }
+    .otp-field {
+      flex: 1;
+      min-width: 0;
+      padding: 10px 11px;
+      border: 2px solid #f59e0b;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      outline: none;
+      background: #fff;
+    }
+    .send-btn {
+      background: #16a34a;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 0 14px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .cancel-input-btn {
+      background: #e5e7eb;
+      color: #374151;
+      border: none;
+      border-radius: 10px;
+      padding: 0 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Empty state */
+    .empty-card {
+      background: #fff;
+      border-radius: 18px;
+      border: 1px dashed #cbd5e1;
+      padding: 28px 18px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .empty-title { font-size: 16px; font-weight: 800; color: #111827; }
+    .empty-desc { font-size: 13.5px; color: #6b7280; line-height: 1.5; }
+    .big-btn {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 13px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .big-btn.green { background: #16a34a; color: #fff; }
+    .big-btn.gray { background: #f1f5f9; color: #1e293b; }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.48);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 200;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      width: 100%;
+      max-width: 480px;
+      max-height: 86vh;
+      background: #fff;
+      border-radius: 20px 20px 0 0;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      overflow-y: auto;
+    }
+    .modal-title {
+      font-size: 16px;
+      font-weight: 800;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .modal-input, .modal-select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      font-size: 14px;
+      background: #fff;
+    }
+    .field-label { font-size: 12.5px; font-weight: 700; color: #374151; margin-bottom: -6px; }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: #374151;
+    }
+    .apps-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 46vh;
+      overflow-y: auto;
+    }
+    .app-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      background: #f9fafb;
+    }
+    .app-item-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      object-fit: cover;
+      background: #e5e7eb;
+      flex-shrink: 0;
+    }
+    .app-item-info { flex: 1; min-width: 0; }
+    .app-item-name {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #111827;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .nro-tag {
+      background: #dcfce7;
+      color: #15803d;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 6px;
+    }
+    .app-item-pkg {
+      font-size: 11px;
+      color: #6b7280;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .m-btn {
+      flex: 1;
+      padding: 11px 10px;
+      border: none;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .m-btn.blue { background: #2563eb; color: #fff; }
+    .m-btn.green { background: #16a34a; color: #fff; }
+    .m-btn.amber { background: #f59e0b; color: #fff; }
+    .m-btn.red { background: #dc2626; color: #fff; }
+    .m-btn.gray { background: #e5e7eb; color: #374151; }
+    .guide-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      color: #334155;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="hub-header">
+    <div class="hub-title-row">
+      <div class="hub-title">
+        <span>NRO Slot OTP Hub</span>
+        <span id="slotCountPill" class="slot-count-pill">0 slot</span>
+      </div>
+      <div class="hdr-btns">
+        <button class="chip-action primary" onclick="openScanner()">Quét app</button>
+        <button class="chip-action" onclick="openSlotModal(null)">+ Nick</button>
+        <button class="chip-action" onclick="openSettings()">⚙</button>
+      </div>
+    </div>
+    <div class="perm-row">
+      <button id="pillWatch" class="perm-pill" onclick="toggleScreenWatch()">
+        <span class="perm-dot"></span>
+        <span id="pillWatchText">Quét màn hình: Tắt</span>
+      </button>
+      <button id="pillA11y" class="perm-pill" onclick="openA11y()">
+        <span class="perm-dot"></span>
+        <span id="pillA11yText">Trợ năng: Tắt</span>
+      </button>
+      <button id="pillTest" class="perm-pill" onclick="testOtpAlert()">
+        <span>🔔 Test báo OTP</span>
+      </button>
+    </div>
+  </div>
+
+  <div id="filterBar" class="filter-bar"></div>
+  <div id="slotList" class="slot-list"></div>
+
+  <!-- Scanner Modal -->
+  <div id="scannerModal" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-title">
+        <span>Quét app NRO có sẵn trong máy</span>
+        <button class="chip-action" onclick="closeModal('scannerModal')">Đóng</button>
+      </div>
+      <input id="scanSearch" class="modal-input" type="text" placeholder="Tìm tên app hoặc package..." oninput="renderScannedApps()" />
+      <label class="toggle-row">
+        <input id="showAllApps" type="checkbox" onchange="renderScannedApps()" />
+        <span>Hiện toàn bộ app trên máy (nếu app NRO đặt tên lạ)</span>
+      </label>
+      <div id="appsList" class="apps-list">
+        <div class="guide-box">Đang quét danh sách app đã cài...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add / Edit Slot Modal -->
+  <div id="slotModal" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-title">
+        <span id="slotModalTitle">Thêm nick / slot mới</span>
+        <button class="chip-action" onclick="closeModal('slotModal')">Đóng</button>
+      </div>
+      <div class="field-label">Chế độ kết nối</div>
+      <select id="slotMode" class="modal-select" onchange="toggleSlotModeFields()">
+        <option value="local">App NRO cài sẵn trên máy này</option>
+        <option value="vps">Server / VPS từ xa</option>
+      </select>
+
+      <div class="field-label">Tên nick hiển thị</div>
+      <input id="slotNick" class="modal-input" type="text" placeholder="Ví dụ: darkanh, acc farm 1..." />
+
+      <div id="localFields">
+        <div class="field-label" style="margin-bottom:4px;">Package name của app trong máy</div>
+        <input id="slotPkg" class="modal-input" type="text" placeholder="Chọn từ 'Quét app' hoặc dán package..." />
+        <div class="field-label" style="margin-top:8px;margin-bottom:4px;">Tên app / bản mod</div>
+        <input id="slotAppLabel" class="modal-input" type="text" placeholder="Ví dụ: Ngọc Rồng Chính" />
+      </div>
+
+      <div id="vpsFields" style="display:none;">
+        <div class="field-label" style="margin-bottom:4px;">Địa chỉ Server / VPS</div>
+        <input id="slotVpsUrl" class="modal-input" type="url" placeholder="Ví dụ: http://123.45.67.89:5000" />
+      </div>
+
+      <div class="field-label">Ghi chú (SV, khu, nhiệm vụ...)</div>
+      <input id="slotNote" class="modal-input" type="text" placeholder="Ví dụ: SV Chính • Sa mạc hoang vu" />
+
+      <div class="btn-row">
+        <button class="m-btn green" onclick="saveSlotFromModal()">Lưu slot</button>
+        <button id="deleteSlotBtn" class="m-btn red" style="display:none;" onclick="deleteCurrentSlot()">Xóa slot</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal-backdrop">
+    <div class="modal-sheet">
+      <div class="modal-title">
+        <span>Cài đặt & quyền Android 14</span>
+        <button class="chip-action" onclick="closeModal('settingsModal')">Đóng</button>
+      </div>
+      <div class="btn-row">
+        <button class="m-btn amber" onclick="testOtpAlert()">Test báo OTP</button>
+        <button class="m-btn blue" onclick="toggleScreenWatch()">Quét màn hình</button>
+      </div>
+      <div class="btn-row">
+        <button class="m-btn green" onclick="openA11y()">Bật Trợ năng</button>
+        <button class="m-btn gray" onclick="openOwnInfo()">Thông tin app này</button>
+      </div>
+      <div class="guide-box">
+        <b>Thiết lập chuẩn trên Android 14 / Vivo Y35:</b><br />
+        1. Nếu công tắc <b>Trợ năng</b> bị mờ: bấm <b>Thông tin app này</b> → góc trên phải <b>⋮</b> → chọn <b>Cho phép cài đặt bị hạn chế</b>, rồi quay lại bật.<br />
+        2. Khi bấm <b>Quét màn hình</b>, chọn <b>Toàn màn hình</b> để chuyển giữa nhiều app NRO vẫn tự nhận ảnh &amp; báo xác thực.<br />
+        3. Trong <b>Thông tin app này → Pin</b>, chọn <b>Không hạn chế</b> để máy không tự tắt quét nền.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const hasBridge = typeof window.AndroidBridge !== "undefined";
+    let slots = [];
+    let scannedApps = [];
+    let activeFilter = "all";
+    let editingSlotId = null;
+    let manualOpenIds = new Set();
+    let vpsAlertState = {};
+    let nativeState = {
+      screenWatchRunning: false,
+      accessibilityEnabled: false,
+      activePackage: "",
+      alert: { packageName: "", message: "", key: "", timeMs: 0 }
+    };
+    let lastShownPreviewStamp = {};
+    let appIconCache = {};
+
+    function esc(s) {
+      return String(s == null ? "" : s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function toast(msg) {
+      if (hasBridge && AndroidBridge.showToast) AndroidBridge.showToast(msg);
+      else alert(msg);
+    }
+
+    function loadSlots() {
+      try {
+        const raw = hasBridge ? AndroidBridge.getSlotsJson() : (localStorage.getItem("nro_slots") || "[]");
+        const parsed = JSON.parse(raw);
+        slots = Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        slots = [];
+      }
+    }
+
+    function persistSlots() {
+      const str = JSON.stringify(slots);
+      if (hasBridge) AndroidBridge.saveSlotsJson(str);
+      else localStorage.setItem("nro_slots", str);
+    }
+
+    function getAppIcon(pkg) {
+      if (!pkg) return "";
+      if (appIconCache[pkg]) return appIconCache[pkg];
+      if (hasBridge && AndroidBridge.getAppIcon) {
+        const uri = AndroidBridge.getAppIcon(pkg);
+        if (uri) appIconCache[pkg] = uri;
+        return uri || "";
+      }
+      return "";
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add("open"); }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+    function openSettings() { openModal("settingsModal"); }
+
+    function openA11y() {
+      if (hasBridge) AndroidBridge.openAccessibilitySettings();
+      else toast("Cần chạy trên app Android đã build APK");
+    }
+
+    function openOwnInfo() {
+      if (hasBridge) AndroidBridge.openOwnAppInfo();
+    }
+
+    function toggleScreenWatch() {
+      if (!hasBridge) {
+        toast("Chức năng quét màn hình chỉ chạy trên APK Android");
+        return;
+      }
+      if (nativeState.screenWatchRunning) {
+        AndroidBridge.stopScreenWatch();
+      } else {
+        AndroidBridge.requestScreenWatch();
+      }
+      setTimeout(window.syncNativeState, 600);
+    }
+
+    function openScanner() {
+      openModal("scannerModal");
+      if (!hasBridge) {
+        document.getElementById("appsList").innerHTML =
+          '<div class="guide-box">Chế độ xem thử trên trình duyệt. Cài file APK để quét app thật trong máy.</div>';
+        return;
+      }
+      document.getElementById("appsList").innerHTML =
+        '<div class="guide-box">Đang quét tất cả app đã cài trên điện thoại...</div>';
+      AndroidBridge.scanInstalledAppsAsync();
+    }
+
+    window.onAppsScanned = function (list) {
+      scannedApps = Array.isArray(list) ? list : [];
+      scannedApps.forEach(a => { if (a.icon) appIconCache[a.packageName] = a.icon; });
+      const hasNro = scannedApps.some(a => a.isNro);
+      if (!hasNro) {
+        document.getElementById("showAllApps").checked = true;
+      }
+      renderScannedApps();
+    };
+
+    function renderScannedApps() {
+      const q = document.getElementById("scanSearch").value.trim().toLowerCase();
+      const showAll = document.getElementById("showAllApps").checked;
+      const box = document.getElementById("appsList");
+
+      const filtered = scannedApps.filter(a => {
+        if (!showAll && !a.isNro && !q) return false;
+        if (q) {
+          return a.label.toLowerCase().includes(q) || a.packageName.toLowerCase().includes(q);
+        }
+        return true;
+      });
+
+      if (!filtered.length) {
+        box.innerHTML = '<div class="guide-box">Không thấy app phù hợp. Thử bật ô <b>Hiện toàn bộ app trên máy</b> ở trên hoặc gõ từ khóa tìm kiếm.</div>';
+        return;
+      }
+
+      box.innerHTML = filtered.map(a => {
+        const iconSrc = a.icon || getAppIcon(a.packageName);
+        return `
+          <div class="app-item">
+            ${iconSrc ? `<img class="app-item-icon" src="${iconSrc}" alt="" />` : `<div class="app-item-icon"></div>`}
+            <div class="app-item-info">
+              <div class="app-item-name">
+                <span>${esc(a.label)}</span>
+                ${a.isNro ? `<span class="nro-tag">NRO</span>` : ""}
+              </div>
+              <div class="app-item-pkg">${esc(a.packageName)}</div>
+            </div>
+            <button class="chip-action primary" onclick="pickScannedApp(${esc(JSON.stringify(a.packageName))}, ${esc(JSON.stringify(a.label))})">+ Thêm</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function pickScannedApp(pkg, label) {
+      closeModal("scannerModal");
+      openSlotModal(null, { mode: "local", packageName: pkg, appLabel: label });
+    }
+
+    function toggleSlotModeFields() {
+      const mode = document.getElementById("slotMode").value;
+      document.getElementById("localFields").style.display = mode === "local" ? "block" : "none";
+      document.getElementById("vpsFields").style.display = mode === "vps" ? "block" : "none";
+    }
+
+    function openSlotModal(slotId, preset) {
+      editingSlotId = slotId;
+      const existing = slotId ? slots.find(s => s.id === slotId) : null;
+      document.getElementById("slotModalTitle").textContent = existing ? "Sửa nick / slot" : "Thêm nick / slot mới";
+      document.getElementById("deleteSlotBtn").style.display = existing ? "block" : "none";
+
+      const src = existing || preset || { mode: "local", packageName: "", appLabel: "", nick: "", note: "", vpsUrl: "" };
+      document.getElementById("slotMode").value = src.mode || "local";
+      document.getElementById("slotNick").value = src.nick || "";
+      document.getElementById("slotPkg").value = src.packageName || "";
+      document.getElementById("slotAppLabel").value = src.appLabel || "";
+      document.getElementById("slotVpsUrl").value = src.vpsUrl || "";
+      document.getElementById("slotNote").value = src.note || "";
+      toggleSlotModeFields();
+      openModal("slotModal");
+    }
+
+    function saveSlotFromModal() {
+      const mode = document.getElementById("slotMode").value;
+      const nick = document.getElementById("slotNick").value.trim() || "Nick chính";
+      const pkg = document.getElementById("slotPkg").value.trim();
+      const appLabel = document.getElementById("slotAppLabel").value.trim() || (mode === "vps" ? "Server VPS" : (pkg || "App NRO"));
+      const vpsUrl = document.getElementById("slotVpsUrl").value.trim().replace(/\/+$/, "");
+      const note = document.getElementById("slotNote").value.trim();
+
+      if (mode === "local" && !pkg) {
+        toast("Hãy chọn app NRO trong máy hoặc nhập package name");
+        return;
+      }
+      if (mode === "vps" && !vpsUrl) {
+        toast("Hãy nhập URL Server/VPS");
+        return;
+      }
+
+      if (editingSlotId) {
+        const idx = slots.findIndex(s => s.id === editingSlotId);
+        if (idx >= 0) {
+          slots[idx] = { ...slots[idx], mode, nick, packageName: pkg, appLabel, vpsUrl, note };
+        }
+      } else {
+        slots.push({
+          id: "slot_" + Date.now() + "_" + Math.floor(Math.random() * 999),
+          mode, nick, packageName: pkg, appLabel, vpsUrl, note
+        });
+      }
+      persistSlots();
+      closeModal("slotModal");
+      renderAll();
+      toast("Đã lưu slot: " + nick);
+    }
+
+    function deleteCurrentSlot() {
+      if (!editingSlotId) return;
+      slots = slots.filter(s => s.id !== editingSlotId);
+      persistSlots();
+      closeModal("slotModal");
+      activeFilter = "all";
+      renderAll();
+      toast("Đã xóa slot");
+    }
+
+    function addSampleSlot() {
+      slots.push({
+        id: "slot_demo_" + Date.now(),
+        mode: "local",
+        packageName: "com.demo.nro",
+        appLabel: "Ngọc Rồng Mẫu",
+        nick: "darkanh",
+        note: "SV Chính • Sa mạc hoang vu",
+        vpsUrl: ""
+      });
+      persistSlots();
+      renderAll();
+    }
+
+    function renderFilterBar() {
+      const bar = document.getElementById("filterBar");
+      document.getElementById("slotCountPill").textContent = slots.length + " slot";
+
+      if (!slots.length) {
+        bar.innerHTML = "";
+        return;
+      }
+
+      const groups = {};
+      slots.forEach(s => {
+        const key = s.mode === "vps" ? "vps" : (s.packageName || s.appLabel);
+        const label = s.mode === "vps" ? "VPS" : (s.appLabel || s.packageName);
+        if (!groups[key]) groups[key] = { label, count: 0 };
+        groups[key].count++;
+      });
+
+      let html = `<button class="filter-chip ${activeFilter === "all" ? "active" : ""}" onclick="setFilter('all')">Tất cả (${slots.length})</button>`;
+      Object.keys(groups).forEach(k => {
+        const g = groups[k];
+        html += `<button class="filter-chip ${activeFilter === k ? "active" : ""}" onclick="setFilter(${esc(JSON.stringify(k))})">${esc(g.label)} (${g.count})</button>`;
+      });
+      bar.innerHTML = html;
+    }
+
+    function setFilter(key) {
+      activeFilter = key;
+      renderAll();
+    }
+
+    function getFilteredSlots() {
+      if (activeFilter === "all") return slots;
+      return slots.filter(s => {
+        const key = s.mode === "vps" ? "vps" : (s.packageName || s.appLabel);
+        return key === activeFilter;
+      });
+    }
+
+    function renderAll() {
+      renderFilterBar();
+      const listEl = document.getElementById("slotList");
+      const visible = getFilteredSlots();
+
+      if (!visible.length) {
+        listEl.innerHTML = `
+          <div class="empty-card">
+            <div class="empty-title">Chưa có slot game nào</div>
+            <div class="empty-desc">Bấm <b>Quét app</b> để chọn các bản NRO đã cài sẵn trong máy. Bạn có thể thêm nhiều nick trong cùng một app rồi lướt lên/xuống giữa các thẻ giống như giao diện slot.</div>
+            <button class="big-btn green" onclick="openScanner()">🔍 Quét &amp; Chọn app NRO trong máy</button>
+            <button class="big-btn gray" onclick="addSampleSlot()">Xem thử 1 thẻ mẫu</button>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = visible.map(s => {
+        const icon = s.mode === "local" ? getAppIcon(s.packageName) : "";
+        return `
+          <div class="panel" id="card_${s.id}">
+            <div class="top-bar">
+              <div class="top-left">
+                <div id="badge_${s.id}" class="status-badge idle">
+                  <span class="dot"></span>
+                  <span id="badgeText_${s.id}">CHỜ MỞ</span>
+                </div>
+                <div class="slot-meta">
+                  <strong>${esc(s.nick)}</strong> • ${esc(s.appLabel)}${s.note ? " • " + esc(s.note) : ""}
+                </div>
+              </div>
+              <div class="top-actions">
+                <button class="icon-btn" title="Làm mới" onclick="refreshSlot('${s.id}')">↻</button>
+                <button class="icon-btn" title="Mở app / Toàn màn hình" onclick="expandOrOpen('${s.id}')">⤢</button>
+                <button class="icon-btn" title="Sửa / Xóa" onclick="openSlotModal('${s.id}')">✎</button>
+              </div>
+            </div>
+
+            <div class="controls-grid">
+              <button class="ctrl-btn danger" onclick="slotAction('${s.id}', 'stop')">
+                <span class="ctrl-icon">⏻</span>
+                <span>Tắt slot</span>
+              </button>
+              <button class="ctrl-btn neutral" onclick="slotAction('${s.id}', 'restart')">
+                <span class="ctrl-icon">↺</span>
+                <span>Khởi động lại</span>
+              </button>
+              <button class="ctrl-btn neutral" onclick="slotAction('${s.id}', 'relogin')">
+                <span class="ctrl-icon">⇥</span>
+                <span>Đăng nhập lại</span>
+              </button>
+              <button class="ctrl-btn danger" onclick="slotAction('${s.id}', 'logout')">
+                <span class="ctrl-icon">↪</span>
+                <span>Đăng xuất</span>
+              </button>
+            </div>
+
+            <div class="screen-wrap">
+              <div id="screenBox_${s.id}" class="screen-box" onclick="onScreenTap('${s.id}')">
+                <img id="img_${s.id}" class="stream-img" alt="Màn hình game" />
+                <div id="ph_${s.id}" class="app-placeholder">
+                  ${icon ? `<img class="ph-icon" src="${icon}" alt="" />` : `<div class="ph-icon"></div>`}
+                  <div class="ph-title">${esc(s.nick)} — ${esc(s.appLabel)}</div>
+                  <div class="ph-sub">${esc(s.mode === "vps" ? s.vpsUrl : s.packageName)}</div>
+                  <button class="ph-open-btn" onclick="event.stopPropagation(); onScreenTap('${s.id}')">${s.mode === "vps" ? "Tải màn hình VPS" : "▶ Mở app NRO ngay"}</button>
+                </div>
+
+                <div id="banner_${s.id}" class="otp-banner" onclick="event.stopPropagation();">
+                  <span id="bannerText_${s.id}">Game yêu cầu xác thực / mã OTP!</span>
+                  <div class="otp-banner-actions">
+                    <button class="banner-btn white" onclick="silenceOnly('${s.id}')">Tắt chuông</button>
+                    <button class="banner-btn dark" onclick="openFromAlert('${s.id}')">${s.mode === "vps" ? "Xem rõ" : "Mở game"}</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="input-footer">
+              <div id="idle_${s.id}" class="idle-hint" onclick="toggleManualInput('${s.id}', true)">
+                Ô nhập chữ sẽ hiện ở đây khi game yêu cầu nhập.
+              </div>
+              <div id="inputArea_${s.id}" class="otp-input-area">
+                <div id="promptLabel_${s.id}" class="otp-prompt-label">Tự nhập mã xác thực / OTP:</div>
+                <div class="otp-row">
+                  <input id="otpInput_${s.id}" class="otp-field" type="text" placeholder="Bấm mã OTP / chữ tại đây..." autocomplete="off" />
+                  <button class="send-btn" onclick="submitCode('${s.id}')">Gửi mã</button>
+                  <button class="cancel-input-btn" onclick="toggleManualInput('${s.id}', false)">✕</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      lastShownPreviewStamp = {};
+      updateCardsState();
+    }
+
+    function toggleManualInput(slotId, open) {
+      if (open) {
+        manualOpenIds.add(slotId);
+        const inp = document.getElementById("otpInput_" + slotId);
+        updateCardsState();
+        if (inp) inp.focus();
+      } else {
+        manualOpenIds.delete(slotId);
+        updateCardsState();
+      }
+    }
+
+    function onScreenTap(slotId) {
+      const s = slots.find(x => x.id === slotId);
+      if (!s) return;
+      if (s.mode === "vps") {
+        refreshSlot(slotId);
+      } else if (hasBridge) {
+        AndroidBridge.launchApp(s.packageName);
+      } else {
+        toast("Sẽ mở app: " + s.packageName);
+      }
+    }
+
+    function expandOrOpen(slotId) {
+      const s = slots.find(x => x.id === slotId);
+      if (!s) return;
+      if (s.mode === "vps") {
+        document.getElementById("screenBox_" + slotId).classList.toggle("fullscreen");
+      } else if (hasBridge) {
+        AndroidBridge.launchApp(s.packageName);
+      }
+    }
+
+    function openFromAlert(slotId) {
+      silenceOnly(slotId);
+      onScreenTap(slotId);
+    }
+
+    function silenceOnly(slotId) {
+      if (hasBridge) AndroidBridge.stopAlarm();
+      toast("Đã tắt chuông báo");
+    }
+
+    function refreshSlot(slotId) {
+      const s = slots.find(x => x.id === slotId);
+      if (!s) return;
+      if (s.mode === "vps") {
+        const img = document.getElementById("img_" + slotId);
+        const ph = document.getElementById("ph_" + slotId);
+        if (img && ph) {
+          img.src = s.vpsUrl + "/api/screen?t=" + Date.now();
+          img.style.display = "block";
+          ph.style.display = "none";
+        }
+      } else {
+        lastShownPreviewStamp[slotId] = 0;
+        window.syncNativeState();
+      }
+    }
+
+    async function slotAction(slotId, action) {
+      const s = slots.find(x => x.id === slotId);
+      if (!s) return;
+
+      if (s.mode === "vps") {
+        try {
+          await fetch(s.vpsUrl + "/api/action", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action })
+          });
+          toast("Đã gửi lệnh VPS: " + action);
+        } catch (e) {
+          toast("Không kết nối được VPS");
+        }
+        return;
+      }
+
+      if (!hasBridge) {
+        toast("Lệnh " + action + " cho " + s.nick);
+        return;
+      }
+
+      if (action === "stop" || action === "logout") {
+        AndroidBridge.clearAlert();
+        AndroidBridge.openAppInfo(s.packageName);
+      } else if (action === "restart") {
+        AndroidBridge.restartApp(s.packageName);
+      } else if (action === "relogin") {
+        AndroidBridge.launchApp(s.packageName);
+      }
+    }
+
+    async function submitCode(slotId) {
+      const s = slots.find(x => x.id === slotId);
+      const inp = document.getElementById("otpInput_" + slotId);
+      if (!s || !inp) return;
+      const code = inp.value.trim();
+      if (!code) {
+        toast("Bạn chưa nhập mã");
+        return;
+      }
+
+      if (s.mode === "vps") {
+        if (hasBridge) AndroidBridge.stopAlarm();
+        try {
+          await fetch(s.vpsUrl + "/api/input", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text: code })
+          });
+          inp.value = "";
+          manualOpenIds.delete(slotId);
+          delete vpsAlertState[slotId];
+          updateCardsState();
+          toast("Đã gửi mã tới VPS");
+        } catch (e) {
+          toast("Gửi mã VPS thất bại");
+        }
+        return;
+      }
+
+      inp.value = "";
+      manualOpenIds.delete(slotId);
+      if (hasBridge) {
+        AndroidBridge.sendManualCodeToApp(s.packageName, code);
+      } else {
+        toast("Đã nhận mã nhập tay: " + code);
+      }
+      setTimeout(window.syncNativeState, 300);
+    }
+
+    function testOtpAlert() {
+      const target = slots[0] || { packageName: "", appLabel: "NRO Test" };
+      closeModal("settingsModal");
+      if (hasBridge) {
+        AndroidBridge.triggerTestAlert(target.packageName || "", target.appLabel || "NRO Test");
+      } else {
+        nativeState.alert = {
+          packageName: target.packageName || "",
+          message: "Bạn cần xác thực số điện thoại để tiếp tục chơi",
+          key: "demo_" + Date.now(),
+          timeMs: Date.now()
+        };
+        updateCardsState();
+      }
+    }
+
+    window.onNativeOtpAlert = function (pkg, msg, key) {
+      nativeState.alert = { packageName: pkg || "", message: msg || "", key: key || "", timeMs: Date.now() };
+      updateCardsState();
+      const hit = slots.find(s => s.mode === "local" && (!pkg || s.packageName === pkg)) || slots[0];
+      if (hit) {
+        const card = document.getElementById("card_" + hit.id);
+        if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    };
+
+    window.syncNativeState = function () {
+      if (!hasBridge) return;
+      try {
+        nativeState = JSON.parse(AndroidBridge.getSystemState());
+      } catch (e) {
+        return;
+      }
+
+      const pw = document.getElementById("pillWatch");
+      const pwt = document.getElementById("pillWatchText");
+      pw.className = "perm-pill" + (nativeState.screenWatchRunning ? " on" : "");
+      pwt.textContent = "Quét màn hình: " + (nativeState.screenWatchRunning ? "Bật" : "Tắt");
+
+      const pa = document.getElementById("pillA11y");
+      const pat = document.getElementById("pillA11yText");
+      pa.className = "perm-pill" + (nativeState.accessibilityEnabled ? " on" : "");
+      pat.textContent = "Trợ năng: " + (nativeState.accessibilityEnabled ? "Bật" : "Tắt");
+
+      updateCardsState();
+    };
+
+    async function pollVpsSlots() {
+      for (const s of slots) {
+        if (s.mode !== "vps" || !s.vpsUrl) continue;
+        try {
+          const res = await fetch(s.vpsUrl + "/api/status");
+          const data = await res.json();
+          const img = document.getElementById("img_" + s.id);
+          const ph = document.getElementById("ph_" + s.id);
+          if (img && ph) {
+            img.src = s.vpsUrl + "/api/screen?t=" + Date.now();
+            img.style.display = "block";
+            ph.style.display = "none";
+          }
+          if (data.otp_required) {
+            vpsAlertState[s.id] = {
+              message: data.message || "Game yêu cầu xác thực / nhập mã",
+              key: data.alert_id || "vps_otp"
+            };
+          } else {
+            delete vpsAlertState[s.id];
+          }
+        } catch (e) {
+        }
+      }
+    }
+
+    function updateCardsState() {
+      const alertInfo = nativeState.alert || {};
+      const hasGlobalAlert = !!(alertInfo.key && alertInfo.message);
+
+      getFilteredSlots().forEach(s => {
+        const card = document.getElementById("card_" + s.id);
+        const badge = document.getElementById("badge_" + s.id);
+        const badgeText = document.getElementById("badgeText_" + s.id);
+        const banner = document.getElementById("banner_" + s.id);
+        const bannerText = document.getElementById("bannerText_" + s.id);
+        const idle = document.getElementById("idle_" + s.id);
+        const inputArea = document.getElementById("inputArea_" + s.id);
+        const promptLabel = document.getElementById("promptLabel_" + s.id);
+        if (!card || !badge) return;
+
+        let slotAlertMsg = "";
+        if (s.mode === "vps") {
+          if (vpsAlertState[s.id]) slotAlertMsg = vpsAlertState[s.id].message;
+        } else if (hasGlobalAlert) {
+          if (!alertInfo.packageName || alertInfo.packageName === s.packageName) {
+            slotAlertMsg = alertInfo.message;
+          }
+        }
+
+        const isActiveApp = s.mode === "local" && nativeState.screenWatchRunning;
+        const isCurrentPkg = s.mode === "local" && nativeState.activePackage === s.packageName;
+
+        if (slotAlertMsg) {
+          card.classList.add("has-alert");
+          badge.className = "status-badge alert";
+          badgeText.textContent = "CẦN NHẬP MÃ";
+          bannerText.textContent = slotAlertMsg;
+          banner.classList.add("show");
+          promptLabel.textContent = slotAlertMsg;
+        } else {
+          card.classList.remove("has-alert");
+          banner.classList.remove("show");
+          if (s.mode === "vps" || isCurrentPkg || isActiveApp) {
+            badge.className = "status-badge";
+            badgeText.textContent = "TRỰC TIẾP";
+          } else {
+            badge.className = "status-badge idle";
+            badgeText.textContent = "CHỜ MỞ";
+          }
+          promptLabel.textContent = "Tự nhập mã / chữ cho " + s.nick + ":";
+        }
+
+        const showInput = !!slotAlertMsg || manualOpenIds.has(s.id);
+        idle.style.display = showInput ? "none" : "block";
+        inputArea.classList.toggle("active", showInput);
+
+        if (s.mode === "local" && hasBridge && nativeState.previewTimeMs > 0) {
+          if (lastShownPreviewStamp[s.id] !== nativeState.previewTimeMs) {
+            lastShownPreviewStamp[s.id] = nativeState.previewTimeMs;
+            const b64 = AndroidBridge.getPreviewBase64(s.packageName);
+            const img = document.getElementById("img_" + s.id);
+            const ph = document.getElementById("ph_" + s.id);
+            if (b64 && img && ph) {
+              img.src = b64;
+              img.style.display = "block";
+              ph.style.display = "none";
+            }
+          }
+        }
+      });
+    }
+
+    loadSlots();
+    renderAll();
+    window.syncNativeState();
+    setInterval(() => {
+      window.syncNativeState();
+      pollVpsSlots();
+    }, 2400);
+  </script>
+</body>
+</html>
